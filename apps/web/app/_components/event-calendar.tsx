@@ -286,6 +286,14 @@ export function EventCalendar({ events }: { events: WebEvent[] }) {
 
     const weeks = useMemo(() => buildCalendarDays(month, monthEvents), [month, monthEvents])
 
+    const todayIso = format(new Date(), "yyyy-MM-dd")
+    const upcomingEvents = events
+        .filter(
+            (event) =>
+                event.recurrence !== "once" || (event.endDateIso ?? event.startDateIso) >= todayIso,
+        )
+        .sort((a, b) => a.nextOccurrenceIso.localeCompare(b.nextOccurrenceIso))
+
     return (
         <div>
             {/* Desktop: calendar grid + event list side by side */}
@@ -311,17 +319,15 @@ export function EventCalendar({ events }: { events: WebEvent[] }) {
 
             {/* Mobile: list only */}
             <div className="space-y-3 md:hidden">
-                {[...events]
-                    .sort((a, b) => a.nextOccurrenceIso.localeCompare(b.nextOccurrenceIso))
-                    .map((event) => (
-                        <EventListItem
-                            key={event.id}
-                            event={{
-                                ...event,
-                                dates: [parse(event.nextOccurrenceIso, "yyyy-MM-dd", new Date())],
-                            }}
-                        />
-                    ))}
+                {upcomingEvents.map((event) => (
+                    <EventListItem
+                        key={event.id}
+                        event={{
+                            ...event,
+                            dates: [parse(event.nextOccurrenceIso, "yyyy-MM-dd", new Date())],
+                        }}
+                    />
+                ))}
             </div>
         </div>
     )
