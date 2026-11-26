@@ -1,5 +1,6 @@
 "use server"
 
+import { requirePermission } from "../_lib/require-section-access"
 import {
     createContentItem,
     updateContentItem,
@@ -146,6 +147,7 @@ function parseContentFormData(
 }
 
 export async function createContentAction(contentType: ContentType, formData: FormData) {
+    await requirePermission("Content Edit")
     const data = parseContentFormData(contentType, formData)
     const config = contentTypeConfigs[contentType]
 
@@ -194,6 +196,7 @@ export async function updateContentAction(
     contentItemId: number,
     formData: FormData,
 ) {
+    await requirePermission("Content Edit")
     const data = parseContentFormData(contentType, formData)
     const changeNote = (formData.get("changeNote") as string) || undefined
     const config = contentTypeConfigs[contentType]
@@ -217,6 +220,7 @@ export async function archiveContentAction(
     contentType: ContentType,
     redirectSlug?: string,
 ) {
+    await requirePermission("Content Edit")
     const config = contentTypeConfigs[contentType]
     await archiveContentItem(contentItemId)
     redirect(`/${redirectSlug ?? config.slug}`)
@@ -227,6 +231,7 @@ export async function restoreContentAction(
     contentType: ContentType,
     redirectSlug?: string,
 ) {
+    await requirePermission("Content Edit")
     const config = contentTypeConfigs[contentType]
     await restoreContentItem(contentItemId)
     revalidatePath(`/${redirectSlug ?? config.slug}`)
@@ -238,6 +243,7 @@ export async function revertContentAction(
     contentItemId: number,
     targetVersionId: number,
 ) {
+    await requirePermission("Content Edit")
     const config = contentTypeConfigs[contentType]
     await revertToVersion(contentItemId, targetVersionId, HARDCODED_USER)
     revalidatePath(`/${config.slug}/${contentItemId}`)

@@ -1,5 +1,6 @@
 "use server"
 
+import { requirePermission } from "../_lib/require-section-access"
 import {
     createPhoto,
     deletePhoto as dbDeletePhoto,
@@ -13,6 +14,7 @@ const MAX_FILE_SIZE = 1 * 1024 * 1024 // 1MB (client resizes before upload)
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 
 export async function uploadPhotoAction(formData: FormData) {
+    await requirePermission("Content Edit")
     const file = formData.get("file") as File
     const photoType = formData.get("photoType") as "event" | "content"
     const parentId = Number(formData.get("parentId"))
@@ -50,6 +52,7 @@ export async function uploadPhotoAction(formData: FormData) {
 }
 
 export async function deletePhotoAction(id: number) {
+    await requirePermission("Content Edit")
     const photo = await getPhoto(id)
     if (!photo) {
         return { errors: ["Photo not found"] }
@@ -61,11 +64,13 @@ export async function deletePhotoAction(id: number) {
 }
 
 export async function reorderPhotosAction(orderedIds: number[]) {
+    await requirePermission("Content Edit")
     await reorderPhotos(orderedIds)
     return { success: true as const }
 }
 
 export async function getInlinePhotosAction(photoType: "event" | "content", parentId: number) {
+    await requirePermission("Content Edit")
     const all = await getPhotos(photoType, parentId)
     return all.filter((p) => p.variant === "inline")
 }

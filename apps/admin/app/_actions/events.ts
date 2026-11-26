@@ -1,5 +1,6 @@
 "use server"
 
+import { requirePermission } from "../_lib/require-section-access"
 import {
     createEvent as dbCreateEvent,
     updateEvent as dbUpdateEvent,
@@ -45,6 +46,7 @@ function parseEventFormData(formData: FormData): EventInsert {
 }
 
 export async function createEventAction(formData: FormData) {
+    await requirePermission("Content Edit")
     const data = parseEventFormData(formData)
 
     const errors = validateEventData(data)
@@ -67,6 +69,7 @@ export async function createEventAction(formData: FormData) {
 }
 
 export async function updateEventAction(id: number, formData: FormData) {
+    await requirePermission("Content Edit")
     const data = parseEventFormData(formData)
 
     const errors = validateEventData(data)
@@ -95,6 +98,7 @@ export async function updateEventAction(id: number, formData: FormData) {
 }
 
 export async function archiveEventAction(id: number) {
+    await requirePermission("Content Edit")
     await dbArchiveEvent(id)
     revalidatePath("/events")
     await revalidateWeb(["/", "/events"], ["search-manifest"])
@@ -102,12 +106,14 @@ export async function archiveEventAction(id: number) {
 }
 
 export async function restoreEventAction(id: number) {
+    await requirePermission("Content Edit")
     await dbRestoreEvent(id)
     revalidatePath("/events")
     await revalidateWeb(["/", "/events"], ["search-manifest"])
 }
 
 export async function moveFeaturedEventUpAction(id: number) {
+    await requirePermission("Content Edit")
     const featured = await getFeaturedEvents()
     const index = featured.findIndex((e) => e.id === id)
     if (index <= 0) return
@@ -119,6 +125,7 @@ export async function moveFeaturedEventUpAction(id: number) {
 }
 
 export async function moveFeaturedEventDownAction(id: number) {
+    await requirePermission("Content Edit")
     const featured = await getFeaturedEvents()
     const index = featured.findIndex((e) => e.id === id)
     if (index < 0 || index >= featured.length - 1) return

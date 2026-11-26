@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
         remotePatterns: [
             {
                 protocol: "https",
-                hostname: "*.s3.*.amazonaws.com",
+                hostname: "gpa-mn-s3-390341412292-us-east-2-an.s3.us-east-2.amazonaws.com",
             },
             {
                 protocol: "https",
