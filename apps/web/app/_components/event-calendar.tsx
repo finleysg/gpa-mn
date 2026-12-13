@@ -286,48 +286,31 @@ export function EventCalendar({ events }: { events: WebEvent[] }) {
 
     const weeks = useMemo(() => buildCalendarDays(month, monthEvents), [month, monthEvents])
 
-    const todayIso = format(new Date(), "yyyy-MM-dd")
-    const upcomingEvents = events
-        .filter(
-            (event) =>
-                event.recurrence !== "once" || (event.endDateIso ?? event.startDateIso) >= todayIso,
-        )
-        .sort((a, b) => a.nextOccurrenceIso.localeCompare(b.nextOccurrenceIso))
+    const onPrev = () => setMonth((m) => subMonths(m, 1))
+    const onNext = () => setMonth((m) => addMonths(m, 1))
 
+    // One layout for both sizes, driven by the same month state: desktop shows
+    // the grid beside the month's event list; mobile hides the grid and keeps
+    // the month navigation above the same list.
     return (
-        <div>
-            {/* Desktop: calendar grid + event list side by side */}
-            <div className="hidden md:grid md:grid-cols-[7fr_3fr] md:items-start md:gap-10">
-                <div>
-                    <CalendarHeader
-                        month={month}
-                        onPrev={() => setMonth((m) => subMonths(m, 1))}
-                        onNext={() => setMonth((m) => addMonths(m, 1))}
-                    />
-                    <CalendarGrid weeks={weeks} />
-                </div>
-
-                <div className="space-y-3">
-                    <h3 className="font-heading mb-4 text-xl tracking-wider uppercase">Events</h3>
-                    {monthEvents.length === 0 ? (
-                        <p className="text-muted-foreground text-sm">No events this month.</p>
-                    ) : (
-                        monthEvents.map((event) => <EventListItem key={event.id} event={event} />)
-                    )}
-                </div>
+        <div className="md:grid md:grid-cols-[7fr_3fr] md:items-start md:gap-10">
+            <div className="hidden md:block" data-testid="calendar-grid">
+                <CalendarHeader month={month} onPrev={onPrev} onNext={onNext} />
+                <CalendarGrid weeks={weeks} />
             </div>
 
-            {/* Mobile: list only */}
-            <div className="space-y-3 md:hidden">
-                {upcomingEvents.map((event) => (
-                    <EventListItem
-                        key={event.id}
-                        event={{
-                            ...event,
-                            dates: [parse(event.nextOccurrenceIso, "yyyy-MM-dd", new Date())],
-                        }}
-                    />
-                ))}
+            <div className="space-y-3" data-testid="calendar-event-list">
+                <div className="md:hidden">
+                    <CalendarHeader month={month} onPrev={onPrev} onNext={onNext} />
+                </div>
+                <h3 className="font-heading mb-4 hidden text-xl tracking-wider uppercase md:block">
+                    Events
+                </h3>
+                {monthEvents.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">No events this month.</p>
+                ) : (
+                    monthEvents.map((event) => <EventListItem key={event.id} event={event} />)
+                )}
             </div>
         </div>
     )
