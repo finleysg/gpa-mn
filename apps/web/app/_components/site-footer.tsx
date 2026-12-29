@@ -138,7 +138,17 @@ export function SiteFooter() {
                     <p className="text-xs text-white/60">
                         A 501(c)(3) nonprofit organization. All-volunteer.
                     </p>
-                    <p className="text-xs text-white/60">Crafted with care by zoomdoggy.com</p>
+                    <p className="text-xs text-white/60">
+                        Crafted with care by{" "}
+                        <a
+                            href="https://zoomdoggy.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-secondary underline underline-offset-2 transition-colors"
+                        >
+                            zoomdoggy.com
+                        </a>
+                    </p>
                 </div>
             </div>
         </footer>
