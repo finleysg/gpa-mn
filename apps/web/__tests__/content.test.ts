@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { format } from "date-fns"
-import { fixHyphens, computeNextOccurrence } from "@/app/_lib/content"
+import { fixHyphens, computeNextOccurrence, getEvent } from "@/app/_lib/content"
 
 // Minimal stub matching the fields computeNextOccurrence reads.
 type EventStub = { startDate: string; recurrence: string }
@@ -31,6 +31,12 @@ describe("fixHyphens", () => {
         expect(fixHyphens(md)).toBe(
             'See ![v](https://gpa-mn-s3.example.com/x.webp "left medium") on GPA\u2011MN.',
         )
+    })
+})
+
+describe("getEvent", () => {
+    it("returns undefined for a non-numeric id without querying the database", async () => {
+        await expect(getEvent(Number("greyfest"))).resolves.toBeUndefined()
     })
 })
 
