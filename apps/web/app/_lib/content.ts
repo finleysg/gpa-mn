@@ -183,6 +183,8 @@ export async function getEvents(): Promise<WebEvent[]> {
 }
 
 export async function getEvent(id: number): Promise<WebEvent | undefined> {
+    // Non-numeric URLs like /events/foo arrive as NaN, which the database rejects.
+    if (!Number.isSafeInteger(id)) return undefined
     const event = await dbGetEvent(id)
     if (!event) return undefined
     return toWebEvent(event)
